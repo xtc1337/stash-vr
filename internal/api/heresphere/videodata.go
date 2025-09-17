@@ -56,7 +56,7 @@ type subtitleDto struct {
 	Url      string `json:"url,omitempty"`
 }
 
-func buildVideoData(vd *library.VideoData, baseUrl string) (*videoDataDto, error) {
+func buildVideoData(vd *library.VideoData, baseUrl string, extraScripts *[]library.SITScript) (*videoDataDto, error) {
 	videoId := vd.Id()
 	if len(vd.SceneParts.Files) == 0 {
 		return nil, fmt.Errorf("scene %s has no files", videoId)
@@ -107,7 +107,7 @@ func buildVideoData(vd *library.VideoData, baseUrl string) (*videoDataDto, error
 
 	setMediaSources(vd, &dto)
 
-	setScripts(vd, &dto)
+	setScripts(vd, &dto, extraScripts)
 
 	setSubtitles(vd, &dto)
 
@@ -138,14 +138,21 @@ func isFavorite(vd *library.VideoData) bool {
 	return false
 }
 
-func setScripts(vd *library.VideoData, dto *videoDataDto) {
+func setScripts(vd *library.VideoData, dto *videoDataDto, extraScripts *[]library.SITScript) {
 	if !vd.SceneParts.Interactive {
 		return
 	}
+
 	dto.Scripts = append(dto.Scripts, scriptDto{
 		Name: "Script-" + vd.Title(),
 		Url:  stash.ApiKeyed(*vd.SceneParts.Paths.Funscript),
 	})
+	for _, s := range *extraScripts {
+		dto.Scripts = append(dto.Scripts, scriptDto{
+			Name: s.Label + "(SIT)",
+			Url:  stash.ApiKeyed(s.Path),
+		})
+	}
 }
 
 func setMediaSources(vd *library.VideoData, dto *videoDataDto) {

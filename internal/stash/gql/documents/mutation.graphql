@@ -57,3 +57,14 @@ mutation SceneUpdateOrganized($id: ID!, $isOrganized: Boolean){
 mutation SceneAddPlayDurationSeconds($id: ID!, $seconds: Float){
     sceneSaveActivity(id: $id, playDuration: $seconds)
 }
+
+ mutation FetchAllScripts($id: ID!, $handyToken: String!, $origin: String!) {
+    runPluginOperation(plugin_id: "StashInteractiveTools", args: {
+      mode:"init",
+     scene_id:$id,
+     handy_token:$handyToken,
+     origin:$origin
+     })
+
+
+  }

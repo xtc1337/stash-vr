@@ -108,6 +108,16 @@ func (v *DateCriterionInput) GetValue() string { return v.Value }
 // GetValue2 returns DateCriterionInput.Value2, and is useful for accessing the field via an interface.
 func (v *DateCriterionInput) GetValue2() *string { return v.Value2 }
 
+// FetchAllScriptsResponse is returned by FetchAllScripts on success.
+type FetchAllScriptsResponse struct {
+	// Runs a plugin operation. The operation is run immediately and does not use the job queue.
+	// Returns a map of the result.
+	RunPluginOperation *any `json:"runPluginOperation"`
+}
+
+// GetRunPluginOperation returns FetchAllScriptsResponse.RunPluginOperation, and is useful for accessing the field via an interface.
+func (v *FetchAllScriptsResponse) GetRunPluginOperation() *any { return v.RunPluginOperation }
+
 type FilterMode string
 
 const (
@@ -320,6 +330,41 @@ func (v *FindFilterType) GetQ() *string { return v.Q }
 
 // GetSort returns FindFilterType.Sort, and is useful for accessing the field via an interface.
 func (v *FindFilterType) GetSort() *string { return v.Sort }
+
+// FindHandyKeyConfigurationConfigResult includes the requested fields of the GraphQL type ConfigResult.
+// The GraphQL type's documentation follows.
+//
+// All configuration settings
+type FindHandyKeyConfigurationConfigResult struct {
+	Interface *FindHandyKeyConfigurationConfigResultInterfaceConfigInterfaceResult `json:"interface"`
+}
+
+// GetInterface returns FindHandyKeyConfigurationConfigResult.Interface, and is useful for accessing the field via an interface.
+func (v *FindHandyKeyConfigurationConfigResult) GetInterface() *FindHandyKeyConfigurationConfigResultInterfaceConfigInterfaceResult {
+	return v.Interface
+}
+
+// FindHandyKeyConfigurationConfigResultInterfaceConfigInterfaceResult includes the requested fields of the GraphQL type ConfigInterfaceResult.
+type FindHandyKeyConfigurationConfigResultInterfaceConfigInterfaceResult struct {
+	// Handy Connection Key
+	HandyKey *string `json:"handyKey"`
+}
+
+// GetHandyKey returns FindHandyKeyConfigurationConfigResultInterfaceConfigInterfaceResult.HandyKey, and is useful for accessing the field via an interface.
+func (v *FindHandyKeyConfigurationConfigResultInterfaceConfigInterfaceResult) GetHandyKey() *string {
+	return v.HandyKey
+}
+
+// FindHandyKeyResponse is returned by FindHandyKey on success.
+type FindHandyKeyResponse struct {
+	// Returns the current, complete configuration
+	Configuration *FindHandyKeyConfigurationConfigResult `json:"configuration"`
+}
+
+// GetConfiguration returns FindHandyKeyResponse.Configuration, and is useful for accessing the field via an interface.
+func (v *FindHandyKeyResponse) GetConfiguration() *FindHandyKeyConfigurationConfigResult {
+	return v.Configuration
+}
 
 // FindPerformerByNameFindPerformersFindPerformersResultType includes the requested fields of the GraphQL type FindPerformersResultType.
 type FindPerformerByNameFindPerformersFindPerformersResultType struct {
@@ -3491,6 +3536,22 @@ type VersionVersion struct {
 // GetVersion returns VersionVersion.Version, and is useful for accessing the field via an interface.
 func (v *VersionVersion) GetVersion() *string { return v.Version }
 
+// __FetchAllScriptsInput is used internally by genqlient
+type __FetchAllScriptsInput struct {
+	Id         string `json:"id"`
+	HandyToken string `json:"handyToken"`
+	Origin     string `json:"origin"`
+}
+
+// GetId returns __FetchAllScriptsInput.Id, and is useful for accessing the field via an interface.
+func (v *__FetchAllScriptsInput) GetId() string { return v.Id }
+
+// GetHandyToken returns __FetchAllScriptsInput.HandyToken, and is useful for accessing the field via an interface.
+func (v *__FetchAllScriptsInput) GetHandyToken() string { return v.HandyToken }
+
+// GetOrigin returns __FetchAllScriptsInput.Origin, and is useful for accessing the field via an interface.
+func (v *__FetchAllScriptsInput) GetOrigin() string { return v.Origin }
+
 // __FindPerformerByNameInput is used internally by genqlient
 type __FindPerformerByNameInput struct {
 	Name string `json:"name"`
@@ -3727,6 +3788,42 @@ type __TagCreateInput struct {
 // GetName returns __TagCreateInput.Name, and is useful for accessing the field via an interface.
 func (v *__TagCreateInput) GetName() string { return v.Name }
 
+// The mutation executed by FetchAllScripts.
+const FetchAllScripts_Operation = `
+mutation FetchAllScripts ($id: ID!, $handyToken: String!, $origin: String!) {
+	runPluginOperation(plugin_id: "StashInteractiveTools", args: {mode:"init",scene_id:$id,handy_token:$handyToken,origin:$origin})
+}
+`
+
+func FetchAllScripts(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	id string,
+	handyToken string,
+	origin string,
+) (data_ *FetchAllScriptsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "FetchAllScripts",
+		Query:  FetchAllScripts_Operation,
+		Variables: &__FetchAllScriptsInput{
+			Id:         id,
+			HandyToken: handyToken,
+			Origin:     origin,
+		},
+	}
+
+	data_ = &FetchAllScriptsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by FindAllSceneIds.
 const FindAllSceneIds_Operation = `
 query FindAllSceneIds {
@@ -3823,6 +3920,38 @@ func FindCredentials(
 	}
 
 	data_ = &FindCredentialsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by FindHandyKey.
+const FindHandyKey_Operation = `
+query FindHandyKey {
+	configuration {
+		interface {
+			handyKey
+		}
+	}
+}
+`
+
+func FindHandyKey(
+	ctx_ context.Context,
+	client_ graphql.Client,
+) (data_ *FindHandyKeyResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "FindHandyKey",
+		Query:  FindHandyKey_Operation,
+	}
+
+	data_ = &FindHandyKeyResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

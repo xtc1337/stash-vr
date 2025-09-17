@@ -19,6 +19,7 @@ const (
 	envKeyHeatmapHeightPx = "HEATMAP_HEIGHT_PX"
 	envKeyExcludeSortName = "EXCLUDE_SORT_NAME"
 	envKeyUserConfigPath  = "CONFIG_PATH"
+	enableSITSupport      = "ENABLE_SIT_SUPPORT"
 )
 
 type ApplicationConfig struct {
@@ -34,6 +35,7 @@ type ApplicationConfig struct {
 	IsPlayCountDisabled bool
 	ExcludeSortName     string
 	ConfigPath          string
+	EnableSITSupport    bool
 }
 
 var applicationConfig ApplicationConfig
@@ -75,6 +77,9 @@ func Init() {
 	pflag.BoolP("help", "h", false, "Display usage information")
 	_ = viper.BindPFlag("help", pflag.Lookup("help"))
 
+	pflag.Bool(enableSITSupport, false, "Enable support for Stash-Interactive-Tools")
+	_ = viper.BindPFlag(enableSITSupport, pflag.Lookup(enableSITSupport))
+
 	pflag.Parse()
 
 	if viper.GetBool("help") {
@@ -95,6 +100,7 @@ func Init() {
 	applicationConfig.HeatmapHeightPx = viper.GetInt(envKeyHeatmapHeightPx)
 	applicationConfig.ExcludeSortName = viper.GetString(envKeyExcludeSortName)
 	applicationConfig.ConfigPath = viper.GetString(envKeyUserConfigPath)
+	applicationConfig.EnableSITSupport = viper.GetBool(enableSITSupport)
 
 }
 

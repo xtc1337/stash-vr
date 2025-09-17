@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"stash-vr/internal/api/internal"
+	"stash-vr/internal/config"
 	"stash-vr/internal/library"
 	"stash-vr/internal/stash"
 	"stash-vr/internal/util"
@@ -122,7 +123,14 @@ func (h *httpHandler) videoDataHandler(w http.ResponseWriter, req *http.Request)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	dto, err := buildVideoData(vd, baseUrl)
+	var scripts []library.SITScript
+	if config.Application().EnableSITSupport {
+		found, err := h.libraryService.FetchExtraScripts(ctx, videoId)
+		if err == nil {
+			scripts = found
+		}
+	}
+	dto, err := buildVideoData(vd, baseUrl, &scripts)
 	if err != nil {
 		log.Ctx(ctx).Error().Err(err).Msg("failed to build video data")
 		w.WriteHeader(http.StatusInternalServerError)

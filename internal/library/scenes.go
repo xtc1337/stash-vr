@@ -3,11 +3,22 @@ package library
 import (
 	"context"
 	"fmt"
+	"github.com/mitchellh/mapstructure"
 	"github.com/rs/zerolog/log"
+	"stash-vr/internal/config"
 	"stash-vr/internal/stash/gql"
 	"strconv"
+	"strings"
 	"time"
 )
+
+type SITScript struct {
+	Label string `json:"label"`
+	Path  string `json:"path"`
+}
+type FindAllScripts struct {
+	Scripts []SITScript `json:"scripts"`
+}
 
 func (libraryService *Service) GetScenes(ctx context.Context) (map[string]*VideoData, error) {
 	res, err, _ := libraryService.single.Do("scenes", func() (interface{}, error) {
@@ -79,4 +90,28 @@ func (libraryService *Service) fetchVideoData(ctx context.Context, id string) (*
 	}
 	vd := VideoData{SceneParts: &resp.FindScenes.Scenes[0].SceneParts}
 	return &vd, nil
+}
+func (libraryService *Service) FetchExtraScripts(ctx context.Context, id string) ([]SITScript, error) {
+
+	keyResponse, err := gql.FindHandyKey(ctx, libraryService.StashClient)
+
+	if err != nil {
+		return nil, fmt.Errorf("FindScenes: %w", err)
+	}
+	handyKey := keyResponse.GetConfiguration().GetInterface().GetHandyKey()
+	if handyKey == nil || *handyKey == "" {
+		return nil, fmt.Errorf("FindScenes: %w", err)
+	}
+	origin := strings.ReplaceAll(config.Application().StashGraphQLUrl, "/graphql", "")
+	findAllScriptsResponse, err := gql.FetchAllScripts(ctx, libraryService.StashClient, id, *handyKey, origin)
+	if err != nil {
+		return nil, fmt.Errorf("FetchAllScripts: %w", err)
+	}
+	raw := *findAllScriptsResponse.RunPluginOperation
+	var fas FindAllScripts
+	if err := mapstructure.Decode(raw, &fas); err != nil {
+		return nil, fmt.Errorf("FindAllScripts unable to decode: %w", err)
+	}
+	return fas.Scripts, nil
+
 }
